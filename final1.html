@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You ❤️</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            background-color: black; color: white;
+            font-family: 'Arial', sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; text-align: center;
+            overflow: hidden;
+        }
+        .container { width: 90%; max-width: 600px; position: relative; z-index: 10; }
+        .emoji-bg {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 150px; opacity: 0.1; z-index: 1;
+        }
+        #mainText { font-size: 20px; line-height: 1.6; margin-bottom: 30px; transition: 0.5s; }
+        .btn-container { display: flex; gap: 20px; justify-content: center; margin-top: 20px; }
+        button {
+            padding: 12px 35px; font-size: 18px; cursor: pointer;
+            border-radius: 30px; border: none; font-weight: bold;
+            transition: 0.2s;
+        }
+        #yesBtn { background-color: #ff4d6d; color: white; }
+        #noBtn { background-color: #555; color: white; position: relative; }
+    </style>
+</head>
+<body>
+
+    <div class="emoji-bg">🥺</div>
+
+    <div class="container">
+        <div id="textWrapper">
+            <p id="mainText">আর কত ওয়েট করাবা? আমার লাইফে আবার ফিরে আসো না প্লিজ, তোমারে ছাড়া আর ভালো লাগতেছে না... প্লিজ আসো।</p>
+        </div>
+        
+        <div class="btn-container" id="btnGroup">
+            <button id="yesBtn" onclick="handleInteraction()">Yes</button>
+            <button id="noBtn" id="noBtn">No</button>
+        </div>
+    </div>
+
+    <form id="contactForm" action="https://formspree.io/f/mregdkje" method="POST" style="display:none;">
+        <input type="text" name="Message" value="She Accepted Your Proposal! ❤️">
+    </form>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const mainText = document.getElementById('mainText');
+        const yesBtn = document.getElementById('yesBtn');
+        const contactForm = document.getElementById('contactForm');
+        
+        let firstPhaseClicks = 0;
+        let finalPhaseClicks = 0;
+        let isFinalPhase = false;
+
+        // No বাটন মুভ করার ফাংশন
+        function moveButton() {
+            if (!isFinalPhase) {
+                firstPhaseClicks++;
+                if (firstPhaseClicks < 5) {
+                    randomMove();
+                } else {
+                    showFinal();
+                }
+            } else {
+                // ফাইনাল ফেজে ১০-১৫ বার ক্লিকের লজিক
+                finalPhaseClicks++;
+                if (finalPhaseClicks < 12) { // ১২ বার ক্লিক করার পর চেঞ্জ হবে
+                    randomMove();
+                } else {
+                    noBtn.innerHTML = "Accept ❤️";
+                    noBtn.style.backgroundColor = "#ff4d6d";
+                    noBtn.style.position = "static";
+                    noBtn.onclick = submitForm;
+                    noBtn.onmouseover = null; // আর সরবে না
+                }
+            }
+        }
+
+        function randomMove() {
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+        }
+
+        noBtn.addEventListener('mouseover', moveButton);
+        noBtn.addEventListener('click', moveButton);
+
+        function handleInteraction() {
+            if (!isFinalPhase) showFinal();
+            else submitForm();
+        }
+
+        function showFinal() {
+            isFinalPhase = true;
+            mainText.style.opacity = "0";
+            
+            setTimeout(() => {
+                mainText.innerHTML = "আচ্ছা আমি বলি কেন আমার তোমাকে লাগবে... আমার তোমাকে লাগবে কারণ তুমি পাশে থাকলে আমার লাইফটা অন্যরকম হয়ে যায়। ইভেন আমি সবার সাথে সব কিছু শেয়ার করতে পারি না বাট তোমার সাথে আমি কমফোর্টেবল ফিল করি। একটা ছেলে ৩-৪ মাস তোমার পিছে পড়ি আছে আর কত ঘুরাবা? আমি চাই না আমার ২০২৫ তোমাকে ছাড়া শেষ হোক, আমি চাই আমার ২০২৫ তোমাকে নিয়ে শেষ হোক এন্ড ২০২৬ তোমাকে নিয়ে শুরু হোক প্লিজজজজজ। <br><br> <span style='color:#ff4d6d;'>এই কোডটা করতে অনেক কষ্ট হইছে অন্তত এইটার উপহার হিসেবে একসেপ্ট করো।</span>";
+                mainText.style.opacity = "1";
+                
+                yesBtn.innerHTML = "Accept ❤️";
+                noBtn.style.position = "static";
+                noBtn.innerHTML = "No"; // আবার No বাটন আসলো
+                
+                yesBtn.onclick = submitForm;
+            }, 500);
+        }
+
+        function submitForm() {
+            fetch(contactForm.action, {
+                method: 'POST',
+                body: new FormData(contactForm),
+                headers: { 'Accept': 'application/json' }
+            }).then(response => {
+                alert("I knew you would accept! I'm so happy! ❤️");
+                mainText.innerHTML = "Thank you so much! ❤️ I'm waiting for you.";
+                document.getElementById('btnGroup').style.display = "none";
+            });
+        }
+    </script>
+</body>
+</html>
